@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020204">
+<meta name="description" content="Escape game de mathématiques pour la 2e secondaire : protégez l'Athénée d'Orion en 30 minutes.">
+<title>Les Mathématiciens de la Galaxie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#020204;--panel:rgba(14,12,6,.88);--line:#4a3f1a;--text:#fff8e6;--muted:#c2b48a;--cy:#ffd54a;--mg:#4aa8ff;--am:#7fe3ff;--good:#3dffa8;--bad:#ff5470}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Exo 2',system-ui,Segoe UI,Arial,sans-serif;font-size:17px;line-height:1.5}
+body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(255,213,74,.16),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(74,168,255,.14),transparent 55%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:14px 14px 60px}
+h1,h2,h3,.brand,.btn,.tag{font-family:'Orbitron','Exo 2',sans-serif;letter-spacing:.04em}
+h1,h2,h3{line-height:1.25;margin:.2em 0 .5em}
+h1{font-size:1.8rem;font-weight:800;color:var(--cy);text-shadow:0 0 18px rgba(255,213,74,.55);text-transform:uppercase}
+h2{font-size:1.25rem;font-weight:800;text-transform:uppercase}
+h3{font-size:.98rem;font-weight:600;color:var(--cy);text-transform:uppercase}
+p{margin:.5em 0}
+button{font:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#ffe27a,#e0a800);color:#1c1400;border:0;padding:.75em 1.4em;font-weight:800;font-size:.9rem;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);filter:drop-shadow(0 0 8px rgba(255,213,74,.55));transition:transform .06s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:rgba(255,213,74,.1);color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy);filter:none}
+.btn.small{padding:.5em 1em;font-size:.78rem}
+.btn[disabled]{opacity:.35;cursor:not-allowed;filter:none}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:20px 20px;margin:14px 0;box-shadow:0 0 24px rgba(255,213,74,.08),inset 0 0 40px rgba(255,213,74,.04)}
+.panel::before,.panel::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--cy);pointer-events:none}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+#top{display:none;position:sticky;top:0;z-index:5;background:rgba(3,6,15,.93);backdrop-filter:blur(6px);border-bottom:1px solid var(--cy);box-shadow:0 0 18px rgba(255,213,74,.25);margin:0 -14px 10px;padding:8px 14px;align-items:center;gap:14px;flex-wrap:wrap}
+#top.on{display:flex}
+.brand{font-weight:800;color:var(--cy);font-size:.85rem;text-transform:uppercase}
+#timer{font-family:'Share Tech Mono',monospace;font-size:1.7rem;background:#060503;border:1px solid var(--cy);color:var(--cy);padding:0 12px;min-width:5.2em;text-align:center;text-shadow:0 0 10px rgba(255,213,74,.8)}
+#timer.low,#timer.over{color:var(--bad);border-color:var(--bad);text-shadow:0 0 10px rgba(255,84,112,.8);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.55}}
+.slots{display:flex;gap:6px;margin-left:auto}
+.slot{width:32px;height:40px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:1.35rem;color:var(--muted);background:#060503}
+.slot.on{border:1px solid var(--good);color:var(--good);text-shadow:0 0 10px rgba(61,255,168,.8)}
+.hintc{color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.room{position:relative;background:var(--panel);border:1px solid var(--line);padding:16px;text-align:left;color:var(--text);display:block;width:100%;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));transition:transform .1s,border-color .1s}
+.room:hover{border-color:var(--cy);transform:translateY(-2px);background:rgba(40,32,8,.9)}
+.room .ic{font-size:2.1rem}
+.room .tag{font-size:.68rem;color:var(--mg);font-weight:600;text-transform:uppercase}
+.room h3{color:var(--text);margin:.3em 0}
+.room .st{margin-top:6px;font-size:.9rem;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.room.done{border-color:var(--good);background:rgba(6,40,32,.85)}
+.room.done .st{color:var(--good)}
+.story{border-left:3px solid var(--mg);padding:8px 14px;color:#d9ecff;background:rgba(74,168,255,.07)}
+.story::before{content:"▶ MESSAGE HOLOGRAPHIQUE";display:block;font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--mg);letter-spacing:.1em}
+.note{display:inline-block;background:rgba(127,227,255,.1);color:var(--am);border:1px solid var(--am);padding:8px 12px;margin:6px 8px 6px 0;font-weight:700;font-family:'Share Tech Mono',monospace;box-shadow:0 0 10px rgba(127,227,255,.25)}
+.math{font-size:1.15em}
+.callout{background:rgba(255,213,74,.05);border:1px solid var(--line);border-left:3px solid var(--cy);padding:10px 14px;margin:10px 0}
+.fld{display:inline-flex;flex-direction:column;gap:4px;margin:8px 14px 8px 0;font-weight:700;color:var(--muted);font-size:.9rem}
+.fin{font-family:'Share Tech Mono',monospace;font-size:1.35rem;width:7em;padding:.4em .6em;border:1px solid var(--line);border-bottom:2px solid var(--cy);background:#060503;color:var(--cy);text-align:center;border-radius:0}
+.fin:focus{outline:none;border-color:var(--cy);box-shadow:0 0 12px rgba(255,213,74,.5)}
+.fin.sm{width:4.4em;padding:.3em .3em}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.fb{min-height:1.6em;font-weight:700;margin-top:10px;font-family:'Share Tech Mono',monospace}
+.fb.bad{color:var(--bad)}.fb.good{color:var(--good)}
+.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.hintbox{background:rgba(127,227,255,.08);border:1px solid var(--am);color:#d4f4ff;padding:10px 14px;margin-top:12px}
+.bar{display:flex;gap:6px;margin:8px 0 14px}
+.bar i{flex:1;height:6px;background:var(--line)}
+.bar i.on{background:var(--good);box-shadow:0 0 8px var(--good)}.bar i.cur{background:var(--am);box-shadow:0 0 8px var(--am)}
+.frac{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .15em}
+.frac .sgn{margin-right:.15em}
+.fr{display:inline-flex;flex-direction:column;text-align:center;line-height:1.15}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.fr span:last-child{padding:0 .2em}
+.tfrow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,213,74,.05);border:1px solid var(--line);padding:8px 12px;margin:8px 0;flex-wrap:wrap}
+.tfrow .q{flex:1 1 320px}
+.tfb{border:1px solid var(--line);background:#060503;color:var(--text);padding:.3em .9em;font-weight:700}
+.tfb.on{background:var(--cy);color:#1c1400;border-color:var(--cy);box-shadow:0 0 10px rgba(255,213,74,.6)}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.tile{background:rgba(255,213,74,.1);color:var(--text);border:1px solid var(--cy);padding:10px 16px;font-size:1.4rem;font-weight:700;min-width:76px;text-align:center;box-shadow:0 0 10px rgba(255,213,74,.3)}
+.tile.used{opacity:.2;pointer-events:none}
+.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:62px;background:#060503;border:1px dashed var(--line);padding:8px;margin:8px 0}
+.seq .tile{font-size:1.15rem;padding:6px 12px;min-width:0;border-color:var(--am);box-shadow:none}
+.seq .lt{color:var(--muted);font-size:.85rem;font-family:'Share Tech Mono',monospace}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0}
+.fig{background:rgba(255,213,74,.05);border:1px solid var(--line);padding:10px;text-align:center}
+.fig svg{width:100%;height:auto;max-height:120px}
+.fig .cap{font-weight:700;margin:4px 0}
+.reveal{text-align:center;padding:26px 10px}
+.reveal .big{font-family:'Share Tech Mono',monospace;font-size:5.5rem;color:var(--good);text-shadow:0 0 28px rgba(61,255,168,.8);line-height:1.1}
+.coffre{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.coffre .fin{width:2.6em;font-size:2.2rem;padding:.25em .1em}
+.coffre label{display:flex;flex-direction:column;align-items:center;font-size:1.1rem;gap:4px}
+.stars{font-size:2.4rem;letter-spacing:.2em;color:var(--am);text-shadow:0 0 14px rgba(127,227,255,.7)}
+.kv{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.kv div{background:rgba(255,213,74,.05);border:1px solid var(--line);padding:8px 16px;text-align:center}
+.kv b{display:block;font-size:1.6rem;color:var(--cy);font-family:'Share Tech Mono',monospace}
+#modal{position:fixed;inset:0;background:rgba(1,3,10,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+#modal .box{background:#0d0b05;border:1px solid var(--bad);box-shadow:0 0 30px rgba(255,84,112,.4);padding:22px;max-width:480px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d0b05;border:1px solid var(--am);color:var(--am);padding:10px 18px;font-weight:700;display:none;z-index:30}
+#toast.on{display:block}
+.prof{font-size:.95rem}.prof h3{margin-top:1em}.prof li{margin:.2em 0}
+small.mut{color:var(--muted)}
+@media (max-width:560px){html,body{font-size:16px}h1{font-size:1.35rem}h2{font-size:1.05rem}.slot{width:27px;height:34px}#timer{font-size:1.35rem}.brand{font-size:.7rem}}
+@media (prefers-reduced-motion:reduce){#timer.low,#timer.over{animation:none}}
+
+.scw{margin:12px 0;border:1px solid var(--line);background:#07070c;overflow-x:auto}
+.scn{display:block;width:100%;min-width:560px;height:auto;touch-action:manipulation}
+.hs{cursor:pointer;outline:none}
+.hs:hover .hit{fill:rgba(255,255,255,.07)}
+.hs.term .hit{stroke:#ffd54a;stroke-width:6;stroke-dasharray:22 16;animation:tm 1.6s infinite}
+.hs:focus-visible .hit{stroke:#fff;stroke-width:5}
+@keyframes tm{50%{stroke-opacity:.2}}
+.hs.ping .hit{stroke:#7fe3ff;stroke-width:10;fill:rgba(127,227,255,.25);animation:pg .8s infinite}
+@keyframes pg{50%{stroke-opacity:.15;fill-opacity:.2}}
+.cnt{font-family:'Share Tech Mono',monospace;color:var(--am)}
+.cluebox{background:rgba(127,227,255,.08);border:1px solid var(--am);padding:14px;margin:10px 0;font-size:1.1rem}
+#modal .box{border-color:var(--cy);box-shadow:0 0 30px rgba(255,213,74,.3);max-height:90vh;overflow:auto;width:100%}
+.carnet{background:rgba(127,227,255,.06);border:1px solid var(--line);border-left:3px solid var(--am);padding:8px 14px;margin:10px 0}
+.carnet summary{cursor:pointer;font-weight:700;color:var(--am)}
+.carnet .cl{margin:8px 0;padding-top:8px;border-top:1px dashed var(--line)}
+.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.lv{background:rgba(255,213,74,.06);border:1px solid var(--cy);color:var(--text);padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.lv:hover{background:rgba(255,213,74,.18)}
+.lv b{font-family:'Orbitron',sans-serif;text-transform:uppercase;font-size:1.05rem;color:var(--cy)}
+.lv .stt{color:var(--cy);font-size:1.3rem;letter-spacing:.15em}
+.lv span:last-child{color:var(--muted);font-size:.92rem}
+.slot{flex-direction:column;line-height:1;height:44px;font-size:1.15rem}.slot small{font-size:.6rem}
+.reveal .big small{font-size:2.4rem}
+.fin{width:8.5em}.fin.sm{width:4.4em}.coffre .fin{width:2.6em}
+.kv b{font-size:1.3rem}
+.hero{position:relative;aspect-ratio:16/9;background:#020204 url(img/home.jpg) center/cover no-repeat;border:1px solid var(--cy);box-shadow:0 0 30px rgba(255,213,74,.25);margin:6px 0 0;display:flex;align-items:flex-start}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(2,2,4,.78) 0,rgba(2,2,4,.35) 42%,transparent 62%),linear-gradient(0deg,rgba(2,2,4,.85) 0,transparent 30%)}
+.herot{position:relative;z-index:1;padding:5% 5%;max-width:62%}
+.herot h1{font-size:clamp(1.3rem,4.6vw,3rem);margin:0 0 .3em;color:#ffe27a;text-shadow:0 0 22px rgba(255,213,74,.7),0 3px 6px #000}
+.herot .sub{font-family:'Orbitron',sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#fff;font-size:clamp(.7rem,1.7vw,1.05rem);margin:0;text-shadow:0 2px 6px #000}
+.herot small{color:#e9dfc0;text-shadow:0 2px 6px #000}
+.hero+.panel{margin-top:0;border-top:0}
+.door{cursor:pointer;outline:none}.door:hover .hit,.door:focus-visible .hit{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:4}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:12px}
+.legend .room{clip-path:none;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.legend .room b{font-size:.98rem}.legend .room .st{margin-top:2px;font-size:.85rem}
+@media (max-width:560px){.herot{max-width:80%}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="top">
+    <span class="brand">🚀 Mathématiciens de la Galaxie</span>
+    <span id="timer">30:00</span>
+    <span class="hintc" id="hintc"></span>
+    <div class="slots" id="slots"></div>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal"><div class="box" id="modalbox"></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const LIMIT=1800, PENALTY=60, SCAN=30, SAVE='athenee-orion-v3';
+const ANS={"L1_s1a": "WyI0MiJd", "L1_s1b": "WyI3IiwiNiJd", "L1_s2a": "WyItNSIsIjQiXQ==", "L1_s2b": "WyJWIiwiRiIsIlYiLCJWIl0=", "L1_s3a": "WyIxMiIsIjYiXQ==", "L1_s3b": "WyIzIiwiMiJd", "L1_s4a": "WyI0IiwiMiIsIjEiLCIzIl0=", "L1_s4b": "WyI2IiwiMiJd", "L1_s5a": "WyI0IiwiMTIiXQ==", "L1_s5b": "WyJiIiwiZCIsImEiLCJjIl0=", "L1_final": "WyI4IiwiMiIsIjYiLCI1IiwiMSJd", "L2_s1a": "WyIzMyJd", "L2_s1b": "WyIxMCIsIjgiXQ==", "L2_s2a": "WyIyIiwiMyJd", "L2_s2b": "WyJWIiwiViIsIlYiLCJGIiwiRiIsIlYiXQ==", "L2_s3a": "WyIzNiIsIjEyIl0=", "L2_s3b": "WyI3IiwiOSJd", "L2_s4a": "WyIyIiwiMyIsIjAiLCI4Il0=", "L2_s4b": "WyI5IiwiMzAiXQ==", "L2_s5a": "WyI5IiwiMjEiXQ==", "L2_s5b": "WyJlIiwiYSIsImQiLCJiIiwiYyJd", "L2_final": "WyIxIiwiNCIsIjMiLCI3IiwiOSJd", "L3_s1a": "WyIyMCJd", "L3_s1b": "WyIxOCIsIi01Il0=", "L3_s2a": "WyItOCIsIjYiXQ==", "L3_s2b": "WyJWIiwiRiIsIlYiLCJGIiwiRiIsIlYiXQ==", "L3_s3a": "WyIxODAiLCI0MiJd", "L3_s3b": "WyI0IiwiOTY1Il0=", "L3_s4a": "WyIwIiwiMiIsIjUiLCI2Il0=", "L3_s4b": "WyIxNSIsIjE4IiwiMiJd", "L3_s5a": "WyIxNSIsIi03NyJd", "L3_s5b": "WyJkIiwiYiIsImUiLCJhIiwiYyJd", "L3_final": "WyI2IiwiOSIsIjciLCIzIiwiMiJd"};
+const DIGITS="W1siMiIsIjUiLCI4IiwiMSIsIjYiXSxbIjQiLCI3IiwiMSIsIjkiLCIzIl0sWyI5IiwiMyIsIjYiLCIyIiwiNyJdXQ==";
+const CORR="PGgzPkdyYWRlIENhZGV0IOKYhTwvaDM+PHVsPgo8bGk+PGI+U2VjdGV1ciAxIChwdWlzc2FuY2VzKTwvYj4gOiBjbMOpID0gNDIgOyBuID0gNywgbSA9IDYuIENyaXN0YWwgcm91Z2Ug4payID0gMjwvbGk+CjxsaT48Yj5TZWN0ZXVyIDIgKHRyYW5zZm9ybWF0aW9ucyk8L2I+IDogVCgtNSA7IDQpIDsgVnJhaS9GYXV4IDogViBGIFYgVi4gQ3Jpc3RhbCBibGV1IOKXjyA9IDU8L2xpPgo8bGk+PGI+U2VjdGV1ciAzIChkaXZpc2V1cnMgZXQgbXVsdGlwbGVzKTwvYj4gOiBQUENNID0gMTIgcyA7IFBHQ0QgPSA2IGNhcHN1bGVzIDsgY2hpZmZyZSBlZmZhY8OpID0gMyA7IHJlc3RlID0gMi4gQ3Jpc3RhbCB2ZXJ0IOKWoCA9IDg8L2xpPgo8bGk+PGI+U2VjdGV1ciA0IChzeW3DqXRyaWVzKTwvYj4gOiBheGVzID0gNCwgMiwgMSwgMyA7IGfDqW7DqXJhdGV1cnMgPSA2LCAyLiBDcmlzdGFsIGphdW5lIOKXhiA9IDE8L2xpPgo8bGk+PGI+U2VjdGV1ciA1IChmcmFjdGlvbnMpPC9iPiA6IHggPSA0LCB5ID0gMTIgOyByYW5nZW1lbnQgOiAxLzQgJmx0OyAxLzMgJmx0OyAxLzIgJmx0OyAzLzQuIENyaXN0YWwgdmlvbGV0IOKYhSA9IDY8L2xpPgo8bGk+PGI+Q29kZSBmaW5hbDwvYj4gKG9yZHJlIGRlIGwnYWZmaWNoZSA6IHZlcnQsIHJvdWdlLCB2aW9sZXQsIGJsZXUsIGphdW5lKSA6IDxiPjgyNjUxPC9iPjwvbGk+PC91bD48aDM+R3JhZGUgUGlsb3RlIOKYheKYhTwvaDM+PHVsPgo8bGk+PGI+U2VjdGV1ciAxIChwdWlzc2FuY2VzKTwvYj4gOiBjbMOpID0gMzMgOyBuID0gMTAsIG0gPSA4LiBDcmlzdGFsIHJvdWdlIOKWsiA9IDQ8L2xpPgo8bGk+PGI+U2VjdGV1ciAyICh0cmFuc2Zvcm1hdGlvbnMpPC9iPiA6IFQoMiA7IDMpIDsgVnJhaS9GYXV4IDogViBWIFYgRiBGIFYuIENyaXN0YWwgYmxldSDil48gPSA3PC9saT4KPGxpPjxiPlNlY3RldXIgMyAoZGl2aXNldXJzIGV0IG11bHRpcGxlcyk8L2I+IDogUFBDTSA9IDM2IHMgOyBQR0NEID0gMTIgY2Fwc3VsZXMgOyBjaGlmZnJlIGVmZmFjw6kgPSA3IDsgcmVzdGUgPSA5LiBDcmlzdGFsIHZlcnQg4pagID0gMTwvbGk+CjxsaT48Yj5TZWN0ZXVyIDQgKHN5bcOpdHJpZXMpPC9iPiA6IGF4ZXMgPSAyLCAzLCAwLCA4IDsgZ8OpbsOpcmF0ZXVycyA9IDksIDMwLiBDcmlzdGFsIGphdW5lIOKXhiA9IDk8L2xpPgo8bGk+PGI+U2VjdGV1ciA1IChmcmFjdGlvbnMpPC9iPiA6IHggPSA5LCB5ID0gMjEgOyByYW5nZW1lbnQgOiAtMi8zICZsdDsgNS84ICZsdDsgMi8zICZsdDsgNy8xMCAmbHQ7IDMvNC4gQ3Jpc3RhbCB2aW9sZXQg4piFID0gMzwvbGk+CjxsaT48Yj5Db2RlIGZpbmFsPC9iPiAob3JkcmUgZGUgbCdhZmZpY2hlIDogdmVydCwgcm91Z2UsIHZpb2xldCwgYmxldSwgamF1bmUpIDogPGI+MTQzNzk8L2I+PC9saT48L3VsPjxoMz5HcmFkZSBDb21tYW5kYW50IOKYheKYheKYhTwvaDM+PHVsPgo8bGk+PGI+U2VjdGV1ciAxIChwdWlzc2FuY2VzKTwvYj4gOiBjbMOpID0gMjAgOyBuID0gMTgsIG0gPSAtNS4gQ3Jpc3RhbCByb3VnZSDilrIgPSA5PC9saT4KPGxpPjxiPlNlY3RldXIgMiAodHJhbnNmb3JtYXRpb25zKTwvYj4gOiBUKC04IDsgNikgOyBWcmFpL0ZhdXggOiBWIEYgViBGIEYgVi4gQ3Jpc3RhbCBibGV1IOKXjyA9IDM8L2xpPgo8bGk+PGI+U2VjdGV1ciAzIChkaXZpc2V1cnMgZXQgbXVsdGlwbGVzKTwvYj4gOiBQUENNID0gMTgwIHMgOyBQR0NEID0gNDIgY2Fwc3VsZXMgOyBjaGlmZnJlIGVmZmFjw6kgPSA0IDsgZGl2aWRlbmRlID0gOTY1LiBDcmlzdGFsIHZlcnQg4pagID0gNjwvbGk+CjxsaT48Yj5TZWN0ZXVyIDQgKHN5bcOpdHJpZXMpPC9iPiA6IGF4ZXMgPSAwLCAyLCA1LCA2IDsgZ8OpbsOpcmF0ZXVycyA9IDE1LCAxOCwgMi4gQ3Jpc3RhbCBqYXVuZSDil4YgPSAyPC9saT4KPGxpPjxiPlNlY3RldXIgNSAoZnJhY3Rpb25zKTwvYj4gOiB4ID0gMTUsIHkgPSAtNzcgOyByYW5nZW1lbnQgOiAtMy80ICZsdDsgLTIvMyAmbHQ7IDcvOSAmbHQ7IDUvNiAmbHQ7IDExLzEyLiBDcmlzdGFsIHZpb2xldCDimIUgPSA3PC9saT4KPGxpPjxiPkNvZGUgZmluYWw8L2I+IChvcmRyZSBkZSBsJ2FmZmljaGUgOiB2ZXJ0LCByb3VnZSwgdmlvbGV0LCBibGV1LCBqYXVuZSkgOiA8Yj42OTczMjwvYj48L2xpPjwvdWw+PHA+PHNtYWxsPlNjYW5uZXIgZGUgQklQLTcgPSDiiJIzMCBzIDsgYWlkZSBwb3VyIHVuZSDDqW5pZ21lID0g4oiSMSBtaW4uIMOJdG9pbGVzIDog4omkIDIwIG1pbiAz4piFLCDiiaQgMjUgbWluIDLimIUsIHNpbm9uIDHimIUuPC9zbWFsbD48L3A+";
+const enc=a=>btoa(JSON.stringify(a));
+const dec=s=>JSON.parse(atob(s));
+const $=s=>document.querySelector(s);
+const LV=[{id:'L1',name:'Cadet',st:'★',desc:'Je consolide les bases, pas à pas.'},{id:'L2',name:'Pilote',st:'★★',desc:'Je suis à l’aise avec la matière.'},{id:'L3',name:'Commandant',st:'★★★',desc:'Je veux un vrai défi !'}];
+const COL=[{n:'rouge',c:'#ff5a5a',s:'▲'},{n:'bleu',c:'#4aa8ff',s:'●'},{n:'vert',c:'#3dffa8',s:'■'},{n:'jaune',c:'#ffd54a',s:'◆'},{n:'violet',c:'#c77dff',s:'★'}];
+const ORDER=[2,0,4,1,3];
+const frac=(n,d,neg)=>'<span class="frac">'+(neg?'<span class="sgn">−</span>':'')+'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span></span>';
+function poly(n,r,cx,cy,rot){const p=[];for(let k=0;k<n;k++){const a=rot+2*Math.PI*k/n;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy-r*Math.sin(a)).toFixed(1));}return p.join(' ');}
+const sty='fill="#ffd54a" fill-opacity=".22" stroke="#ffd54a" stroke-width="3" stroke-linejoin="round"';
+const SH={
+ carre:{n:'Carré',s:'<rect x="15" y="10" width="70" height="70" '+sty+'/>'},
+ rect:{n:'Rectangle',s:'<rect x="5" y="22" width="90" height="46" '+sty+'/>',note:'(non carré)'},
+ iso:{n:'Triangle isocèle',s:'<polygon points="50,5 78,85 22,85" '+sty+'/>',note:'(non équilatéral)'},
+ equi:{n:'Triangle équilatéral',s:'<polygon points="50,8 95,86 5,86" '+sty+'/>'},
+ para:{n:'Parallélogramme',s:'<polygon points="30,20 98,20 70,70 2,70" '+sty+'/>',note:'(ni rectangle, ni losange)'},
+ los:{n:'Losange',s:'<polygon points="50,3 82,45 50,87 18,45" '+sty+'/>',note:'(non carré)'},
+ penta:{n:'Pentagone régulier',s:'<polygon points="'+poly(5,42,50,48,Math.PI/2)+'" '+sty+'/>'},
+ hexa:{n:'Hexagone régulier',s:'<polygon points="'+poly(6,42,50,45,0)+'" '+sty+'/>'},
+ octo:{n:'Octogone régulier',s:'<polygon points="'+poly(8,42,50,45,Math.PI/8)+'" '+sty+'/>'}
+};
+const KR=[['carre','rect','iso','equi'],['rect','equi','para','octo'],['para','los','penta','hexa']];
+const CARDS=[
+ [{id:'a',n:1,d:2},{id:'b',n:1,d:4},{id:'c',n:3,d:4},{id:'d',n:1,d:3}],
+ [{id:'c',n:3,d:4},{id:'a',n:5,d:8},{id:'e',n:2,d:3,neg:1},{id:'b',n:7,d:10},{id:'d',n:2,d:3}],
+ [{id:'a',n:5,d:6},{id:'b',n:2,d:3,neg:1},{id:'c',n:11,d:12},{id:'d',n:3,d:4,neg:1},{id:'e',n:7,d:9}]
+];
+const cardHtml=c=>frac(c.n,c.d,c.neg);
+
+/* ---------- dessins ---------- */
+const A={
+ screen:(w,h,c,t)=>'<rect width="'+w+'" height="'+h+'" rx="6" fill="#0b0b12" stroke="'+c+'" stroke-width="3"/><rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" fill="'+c+'" opacity=".15"/>'+[0,1,2].map(k=>'<rect x="16" y="'+(18+k*14)+'" width="'+((w-32)*(1-k*.22))+'" height="5" fill="'+c+'" opacity=".8"/>').join('')+(t?'<text x="'+(w/2)+'" y="'+(h-11)+'" text-anchor="middle" font-size="11" fill="'+c+'" font-family="monospace">'+t+'</text>':''),
+ crate:(w,h)=>'<rect width="'+w+'" height="'+h+'" fill="#3a3324" stroke="#8a7a4a" stroke-width="3"/><path d="M0 0L'+w+' '+h+'M'+w+' 0L0 '+h+'" stroke="#8a7a4a" stroke-width="2"/>',
+ disk:c=>'<ellipse cx="24" cy="14" rx="24" ry="13" fill="'+c+'" opacity=".9"/><ellipse cx="24" cy="14" rx="8" ry="4" fill="#07070c"/><ellipse cx="24" cy="14" rx="17" ry="9" fill="none" stroke="#fff" stroke-opacity=".5"/>',
+ robot:()=>'<line x1="30" y1="8" x2="30" y2="-6" stroke="#cfd6e6" stroke-width="3"/><circle cx="30" cy="-8" r="4" fill="#ff5a5a"/><rect x="10" y="36" width="40" height="44" rx="8" fill="#cfd6e6"/><circle cx="30" cy="26" r="18" fill="#e9edf7"/><circle cx="30" cy="26" r="7" fill="#4aa8ff"/><rect x="18" y="50" width="24" height="6" fill="#ffd54a"/><rect x="14" y="80" width="10" height="10" fill="#8a93a8"/><rect x="36" y="80" width="10" height="10" fill="#8a93a8"/>',
+ poster:(w,h,c)=>'<rect width="'+w+'" height="'+h+'" fill="#1a1a26" stroke="'+c+'" stroke-width="2"/><rect x="10" y="10" width="'+(w-20)+'" height="8" fill="'+c+'"/><rect x="10" y="26" width="'+(w-34)+'" height="4" fill="'+c+'" opacity=".6"/><rect x="10" y="36" width="'+(w-26)+'" height="4" fill="'+c+'" opacity=".6"/>',
+ beacon:c=>'<polygon points="12,120 32,120 27,34 17,34" fill="#555c70"/><circle cx="22" cy="20" r="24" fill="'+c+'" opacity=".22"/><circle cx="22" cy="20" r="15" fill="'+c+'"/>',
+ locker:(w,h)=>'<rect width="'+w+'" height="'+h+'" fill="#3b4052" stroke="#6b7288" stroke-width="3"/><line x1="'+(w/2)+'" y1="0" x2="'+(w/2)+'" y2="'+h+'" stroke="#6b7288" stroke-width="2"/><rect x="8" y="14" width="'+(w/2-16)+'" height="4" fill="#6b7288"/><rect x="8" y="24" width="'+(w/2-16)+'" height="4" fill="#6b7288"/>',
+ barrel:()=>'<rect width="50" height="70" rx="8" fill="#5a4a6b" stroke="#8a7aa0" stroke-width="3"/><rect y="18" width="50" height="5" fill="#8a7aa0"/><rect y="46" width="50" height="5" fill="#8a7aa0"/>',
+ ship:()=>'<polygon points="140,0 170,60 280,92 170,86 140,112 110,86 0,92 110,60" fill="#8a93a8" stroke="#cfd6e6" stroke-width="2"/><ellipse cx="140" cy="50" rx="12" ry="22" fill="#4aa8ff" opacity=".85"/><rect x="20" y="84" width="14" height="14" fill="#ff5a5a"/><rect x="246" y="84" width="14" height="14" fill="#ff5a5a"/>',
+ table:(w,h)=>'<rect width="'+w+'" height="12" fill="#6b7288"/><rect x="8" y="12" width="8" height="'+(h-12)+'" fill="#4a5064"/><rect x="'+(w-16)+'" y="12" width="8" height="'+(h-12)+'" fill="#4a5064"/>',
+ plant:()=>'<path d="M25 50C5 30 5 10 22 2C24 20 26 30 25 50ZM25 50C45 34 48 14 34 6C30 22 26 34 25 50ZM25 50C12 44 2 40 0 26C14 30 22 38 25 50Z" fill="#3dbf7a"/><polygon points="10,50 40,50 35,80 15,80" fill="#8a5a3a"/>',
+ note:()=>'<g transform="rotate(-8 18 14)"><rect width="36" height="28" fill="#f3e9c0"/><rect x="5" y="7" width="26" height="3" fill="#8a7a4a"/><rect x="5" y="14" width="20" height="3" fill="#8a7a4a"/></g>',
+ console:(w,h)=>'<polygon points="0,'+h+' '+w+','+h+' '+(w-18)+',40 18,40" fill="#2a2d3c" stroke="#ffd54a" stroke-width="3"/><rect x="'+(w/2-48)+'" y="0" width="96" height="46" rx="4" fill="#0b0b12" stroke="#ffd54a" stroke-width="3"/><text x="'+(w/2)+'" y="28" text-anchor="middle" font-size="12" fill="#ffd54a" font-family="monospace">TERMINAL</text><circle cx="'+(w/2-30)+'" cy="'+(h-30)+'" r="6" fill="#ff5a5a"/><circle cx="'+(w/2)+'" cy="'+(h-30)+'" r="6" fill="#3dffa8"/><circle cx="'+(w/2+30)+'" cy="'+(h-30)+'" r="6" fill="#4aa8ff"/>',
+ ped:(shape)=>'<g transform="translate(0,0)">'+shape+'</g><polygon points="30,96 70,96 80,150 20,150" fill="#3b4052" stroke="#6b7288" stroke-width="2"/>',
+ door:(w,h)=>'<rect width="'+w+'" height="'+h+'" fill="#2a2d3c" stroke="#6b7288" stroke-width="4"/><line x1="'+(w/2)+'" y1="0" x2="'+(w/2)+'" y2="'+h+'" stroke="#6b7288" stroke-width="3"/><rect x="'+(w/2-22)+'" y="'+(h/2-14)+'" width="44" height="28" fill="#0b0b12" stroke="#ff5a5a" stroke-width="2"/>',
+ reactor:()=>'<ellipse cx="70" cy="165" rx="70" ry="15" fill="#3b4052"/><rect x="25" y="20" width="90" height="145" fill="#1a2030" stroke="#6b7288" stroke-width="3"/><ellipse cx="70" cy="92" rx="30" ry="56" fill="#4aa8ff" opacity=".35"/><ellipse cx="70" cy="92" rx="14" ry="40" fill="#bfe4ff" opacity=".8"/><ellipse cx="70" cy="20" rx="45" ry="12" fill="#6b7288"/>',
+ tray:()=>'<rect width="70" height="10" rx="4" fill="#9aa2b8"/><circle cx="20" cy="-4" r="9" fill="#e8a04a"/><rect x="38" y="-10" width="22" height="10" fill="#7fd0a0"/>',
+ shelf:(w)=>'<rect width="'+w+'" height="8" fill="#6b7288"/><rect x="10" y="-26" width="18" height="26" fill="#c77dff"/><rect x="34" y="-18" width="14" height="18" fill="#4aa8ff"/><rect x="'+(w-40)+'" y="-22" width="26" height="22" fill="#e8a04a"/>',
+ stool:()=>'<rect width="40" height="8" rx="3" fill="#6b7288"/><rect x="17" y="8" width="6" height="34" fill="#4a5064"/>',
+ holo:(w,h)=>'<ellipse cx="'+(w/2)+'" cy="'+(h-8)+'" rx="'+(w/2)+'" ry="8" fill="#3b4052"/><polygon points="'+(w*0.2)+','+(h-10)+' '+(w*0.8)+','+(h-10)+' '+w+',0 0,0" fill="#4aa8ff" opacity=".18"/><circle cx="'+(w*0.3)+'" cy="'+(h*0.3)+'" r="4" fill="#ffd54a"/><circle cx="'+(w*0.62)+'" cy="'+(h*0.22)+'" r="3" fill="#fff"/><circle cx="'+(w*0.75)+'" cy="'+(h*0.5)+'" r="5" fill="#ff8a5a"/><circle cx="'+(w*0.45)+'" cy="'+(h*0.55)+'" r="2.5" fill="#fff"/>',
+ armada:()=>[[40,40],[110,70],[180,30],[250,80],[320,45]].map(p=>'<polygon points="'+p[0]+','+p[1]+' '+(p[0]+34)+','+(p[1]+10)+' '+p[0]+','+(p[1]+20)+' '+(p[0]+8)+','+(p[1]+10)+'" fill="#7a1f2a" stroke="#ff5a5a"/>').join('')
+};
+function bg(tint,win){
+  let s='<rect width="800" height="500" fill="#07070c"/><rect width="800" height="330" fill="'+tint+'"/>';
+  for(let x=100;x<800;x+=100)s+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="330" stroke="#000" stroke-opacity=".35" stroke-width="2"/>';
+  s+='<rect y="318" width="800" height="12" fill="#000" opacity=".45"/><rect y="330" width="800" height="170" fill="#14141d"/>';
+  for(let k=0;k<9;k++){const x=k*100;s+='<line x1="'+(400+(x-400)*0.75)+'" y1="330" x2="'+(400+(x-400)*1.6)+'" y2="500" stroke="#2a2a38" stroke-width="2"/>';}
+  s+='<line x1="0" y1="390" x2="800" y2="390" stroke="#2a2a38" stroke-width="2"/><line x1="0" y1="450" x2="800" y2="450" stroke="#2a2a38" stroke-width="2"/>';
+  if(win){const [x,y,w,h]=win;s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="#02030a" stroke="#8a7a4a" stroke-width="5"/>';
+    for(let k=0;k<26;k++){const px=x+8+((k*73)%(w-16)),py=y+8+((k*41)%(h-16));s+='<circle cx="'+px+'" cy="'+py+'" r="'+(k%5===0?1.8:1)+'" fill="#fff" opacity="'+(0.5+(k%3)*0.2)+'"/>';}}
+  return s;
+}
+function grid(P){
+  const u=18,c=165;
+  let s='<svg viewBox="0 0 330 330" style="max-width:360px;width:100%;background:#060503;border:1px solid #4a3f1a" role="img" aria-label="repère orthonormé">';
+  for(let k=-8;k<=8;k++){const p=c+k*u;s+='<line x1="'+p+'" y1="12" x2="'+p+'" y2="318" stroke="#2a2410"/><line x1="12" y1="'+p+'" x2="318" y2="'+p+'" stroke="#2a2410"/>';
+    if(k!==0){s+='<text x="'+p+'" y="'+(c+11)+'" font-size="8" fill="#c2b48a" text-anchor="middle">'+k+'</text><text x="'+(c-5)+'" y="'+(p+3)+'" font-size="8" fill="#c2b48a" text-anchor="end">'+(-k)+'</text>';}}
+  s+='<line x1="8" y1="'+c+'" x2="324" y2="'+c+'" stroke="#ffd54a" stroke-width="2"/><line x1="'+c+'" y1="322" x2="'+c+'" y2="6" stroke="#ffd54a" stroke-width="2"/>';
+  s+='<text x="324" y="'+(c-6)+'" font-size="12" fill="#ffd54a" text-anchor="end">x</text><text x="'+(c+7)+'" y="14" font-size="12" fill="#ffd54a">y</text><text x="'+(c-5)+'" y="'+(c+11)+'" font-size="9" fill="#7fe3ff" text-anchor="end">O</text>';
+  s+='<circle cx="'+(c+P[0]*u)+'" cy="'+(c-P[1]*u)+'" r="5" fill="#7fe3ff"/><text x="'+(c+P[0]*u+8)+'" y="'+(c-P[1]*u-6)+'" font-size="12" font-weight="700" fill="#7fe3ff">P</text></svg>';
+  return s;
+}
+const big=(shape)=>'<svg viewBox="0 0 100 92" style="width:170px;max-width:60%">'+shape+'</svg>';
+
+/* ---------- contenu par niveau ---------- */
+const S1={
+ A:['« le carré de 5 »','« le carré de l’opposé de 3 »','« la cinquième puissance de l’opposé de 2 »'],
+ B:['« le cube de 2 »','« l’opposé du carré de 4 »','« l’opposé du carré de l’opposé de 5 »'],
+ C:['« le carré de l’opposé de 3 »','« le cube de l’opposé de 2 »','« le cube de l’opposé de 3 »'],
+ key:['A + B + C','A − B − C','A − B − C'],
+ eq:['2<sup>3</sup> · 2<sup>4</sup> = 2<sup>n</sup>','(5<sup>2</sup>)<sup>3</sup> · 5<sup>4</sup> = 5<sup>n</sup>','(2<sup>3</sup>)<sup>4</sup> · 2<sup>5</sup> · 2 = 2<sup>n</sup>'],
+ dist:['La lune d’Orion est à <b>3 000 000 km</b> de l’athénée.<br>En notation scientifique : 3 000 000 = 3 · 10<sup>m</sup>','L’étoile d’Orion est à <b>150 000 000 km</b> de l’athénée.<br>En notation scientifique : 150 000 000 = 1,5 · 10<sup>m</sup>','La longueur d’onde du laser de l’holoprojecteur vaut <b>0,000 045 m</b>.<br>En notation scientifique : 0,000 045 = 4,5 · 10<sup>m</sup>']
+};
+const S2={
+ P:[[2,3],[3,2],[-2,5]],
+ o:[
+  ['la translation qui applique O(0 ; 0) sur Q(3 ; 1)','la symétrie orthogonale d’axe x','la symétrie centrale de centre O'],
+  ['la symétrie orthogonale d’axe y','la rotation de centre O et d’amplitude 90° (sens antihoraire)','la translation qui applique O(0 ; 0) sur Q(4 ; 6)'],
+  ['la rotation de centre O et d’amplitude −90° (sens horaire)','la symétrie centrale de centre O','la symétrie orthogonale d’axe x','la translation qui applique O(0 ; 0) sur Q(−3 ; 4)']
+ ],
+ tf:[
+  ['Une isométrie conserve la longueur des segments.','Une isométrie peut agrandir une figure.','Par une translation, l’image d’une droite est une droite parallèle à la droite de départ.','Une rotation d’amplitude non nulle possède un seul point fixe : son centre.'],
+  ['Une isométrie conserve la longueur des segments.','Une isométrie conserve l’aire des figures.','L’image d’un angle de 40° par une rotation est un angle de 40°.','Par une translation, l’image d’une droite est une droite perpendiculaire à la droite de départ.','Par une symétrie centrale, l’image d’une demi-droite est une demi-droite parallèle et de même sens.','Une rotation d’amplitude non nulle possède un seul point fixe : son centre.'],
+  ['Par une symétrie centrale, l’image d’une droite est une droite qui lui est parallèle.','La symétrie orthogonale d’axe x transforme P(x ; y) en P′(−x ; y).','L’image de A(4 ; −1) par la rotation de centre O et d’amplitude 90° est A′(1 ; 4).','Par une translation, l’image d’une demi-droite est une demi-droite parallèle et de sens contraire.','Une isométrie conserve le périmètre d’une figure mais peut modifier son aire.','La symétrie centrale de centre O transforme P(x ; y) en P′(−x ; −y).']
+ ]
+};
+const S3={
+ b:[[4,6],[12,18],[12,18,30]],
+ man:[[12,18],[84,60],[126,210]],
+ sas:['5 ▢ 1','4 ▢ 7','7 ▢ 5 2'],
+ cri:['On range <b>47 cristaux</b> par caisses de <b>5</b>. Combien de cristaux restent hors des caisses complètes ?','On range <b>1 234 cristaux</b> par caisses de <b>25</b>. Quel est le reste de la division euclidienne de 1 234 par 25 ?','Journal du réacteur : « Dans une division euclidienne, le diviseur est <b>23</b>, le quotient est <b>41</b> et le reste est <b>le plus grand possible</b>. » Quel est le dividende ?'],
+ criL:['reste','reste','dividende']
+};
+const S4={
+ gen:['Le générateur principal a la forme d’un <b>hexagone régulier</b> (polygone régulier à 6 côtés).','Le générateur principal est un <b>polygone régulier</b>. La plus petite rotation qui le laisse invariant a une amplitude de <b>40°</b>.','Le générateur principal est un <b>polygone régulier</b>. La plus petite rotation qui le laisse invariant a une amplitude de <b>24°</b>.'],
+ gen2:['Note du gardien : « Parmi mes <b>4 cristaux</b> exposés ici, certains possèdent un centre de symétrie, d’autres non… »','Le générateur de secours est un polygone régulier à <b>12 côtés</b>.','Le générateur de secours est un polygone régulier à <b>20 côtés</b>. En réserve : des boucliers en forme de polygones réguliers à <b>5, 6, 9, 12 et 15 côtés</b>.'],
+ f:[['axes de l’hexagone','cristaux avec un centre de symétrie'],['axes du générateur principal','plus petite amplitude (°) du générateur de secours'],['axes du générateur principal','plus petite amplitude (°) du générateur de secours','boucliers de la réserve avec un centre de symétrie']]
+};
+const S5={
+ rec:[frac(1,2)+' = '+frac('x',8)+' &nbsp; et &nbsp; '+frac(3,4)+' = '+frac(9,'y'),frac(6,8)+' = '+frac('x',12)+' &nbsp; et &nbsp; '+frac(15,'y')+' = '+frac(5,7),frac(18,24)+' = '+frac('x',20)+' &nbsp; et &nbsp; '+frac(42,'y')+' = '+frac('−6',11)]
+};
+const L=()=>state.lv;
+const HINT={
+ s1a:()=>'Décode chaque phrase avant de calculer : « le carré de l’opposé de 3 » s’écrit (−3)² = 9, tandis que « l’opposé du carré de 4 » s’écrit −4² = −(4 · 4) = −16. Une base négative donne un résultat négatif si l’exposant est impair. Ensuite, attention aux signes dans le calcul de la clé !',
+ s1b:()=>'aᵐ · aⁿ = aᵐ⁺ⁿ (on additionne les exposants) et (aᵐ)ⁿ = aᵐ·ⁿ (on les multiplie). N’oublie pas que a = a¹. Pour m : compte de combien de rangs la virgule se déplace'+(L()===2?' ; pour un nombre plus petit que 1, l’exposant est négatif.':'.'),
+ s2a:()=>'Règles sur les coordonnées : symétrie d’axe x : (x ; y) → (x ; −y) • symétrie d’axe y : (x ; y) → (−x ; y) • symétrie centrale de centre O : (x ; y) → (−x ; −y) • rotation de 90° : (x ; y) → (−y ; x) • rotation de −90° : (x ; y) → (y ; −x) • translation O → Q(a ; b) : (x ; y) → (x + a ; y + b). Applique les ordres un par un en notant le point obtenu à chaque étape.',
+ s2b:()=>'Les isométries conservent la forme et la grandeur des figures : longueurs, angles, périmètres, aires. Une translation ou une symétrie centrale transforment une droite en une droite parallèle. Par une symétrie centrale, une demi-droite change de sens ; par une translation, elle garde le même sens.',
+ s3a:()=>'Les balises clignotent ensemble aux multiples communs : cherche le PPCM. Pour des capsules identiques sans reste, le nombre de capsules doit diviser les deux quantités : cherche le PGCD. Décompose en facteurs premiers (ex. 12 = 2² · 3 et 18 = 2 · 3²) : PPCM = tous les facteurs avec le plus grand exposant ; PGCD = facteurs communs avec le plus petit exposant.',
+ s3b:()=>'Un nombre est divisible par 9 si la somme de ses chiffres est un multiple de 9. Pour la division euclidienne : dividende = diviseur · quotient + reste, avec reste < diviseur'+(L()===2?' (le plus grand reste possible vaut donc diviseur − 1).':'.'),
+ s4a:()=>'Carré : 4 axes • rectangle : 2 (ses médianes) • losange : 2 (ses diagonales) • parallélogramme quelconque : 0 • triangle isocèle : 1 • triangle équilatéral : 3 • polygone régulier : autant d’axes que de côtés.',
+ s4b:()=>'Un polygone régulier à n côtés est invariant par les rotations dont l’amplitude est un multiple de 360° ÷ n, et il possède n axes de symétrie. Centre de symétrie : seuls les polygones réguliers qui ont un nombre pair de côtés en ont un ; un triangle n’en a jamais ; un rectangle et un carré en ont un.',
+ s5a:()=>'Deux fractions sont égales si on passe de l’une à l’autre en multipliant (ou en divisant) le numérateur et le dénominateur par un même nombre non nul. Tu peux aussi simplifier d’abord, ou utiliser les produits en croix.',
+ s5b:()=>'Une fraction négative est toujours plus petite qu’une fraction positive. Pour comparer des positives : mets-les au même dénominateur ou écris-les sous forme décimale.'+(L()===2?' Pour deux fractions négatives, la plus petite est celle dont l’opposée est la plus grande.':'')
+};
+
+/* ---------- salles ---------- */
+const clue=(t,h)=>({t:t,h:h});
+const SCENES=[
+{ic:'📡',name:'Les archives holographiques',tag:'Secteur 1 · Puissances',tint:'#1b1a2e',win:[330,40,140,90],
+ story:'Les plans du bouclier sont enfermés dans les archives. Fouille la salle : trois disques de données et deux affichages cachent ce qu’il te faut pour forcer le terminal.',
+ objs:[
+  {id:'lock',kind:'decor',x:30,y:150,w:80,h:180,art:A.locker(80,180),label:'armoire',txt:'Une armoire pleine de vieux holo-livres. Rien d’utile… mais regarde bien au-dessus !'},
+  {id:'A',kind:'clue',x:46,y:122,w:48,h:28,art:A.disk('#ff5a5a'),label:'disque rouge',clue:()=>clue('Disque A','A = '+S1.A[L()])},
+  {id:'post',kind:'decor',x:150,y:70,w:120,h:70,art:A.poster(120,70,'#c2b48a'),label:'affiche',txt:'« Règlement des archives : silence absolu, même dans l’hyperespace. »'},
+  {id:'eq',kind:'clue',x:540,y:70,w:170,h:100,art:A.screen(170,100,'#ff5a5a','ALERTE'),label:'écran rouge',clue:()=>clue('Écran rouge','<span class="math">'+S1.eq[L()]+'</span>')},
+  {id:'bip',kind:'decor',x:240,y:240,w:60,h:92,art:A.robot(),label:'robot BIP-7',txt:'« Bip-bip ! Clique partout, cadet : certains indices sont bien cachés. Les objets déjà fouillés portent une coche verte. »'},
+  {id:'tab',kind:'decor',x:560,y:300,w:180,h:90,art:A.table(180,90),label:'table',txt:'Une table en métal. Quelque chose est posé dessus…'},
+  {id:'dist',kind:'clue',x:590,y:232,w:120,h:70,art:A.holo(120,70),label:'carte stellaire',clue:()=>clue('Carte stellaire',S1.dist[L()])},
+  {id:'B',kind:'clue',x:715,y:372,w:48,h:28,art:A.disk('#4aa8ff'),label:'disque bleu',clue:()=>clue('Disque B','B = '+S1.B[L()])},
+  {id:'C',kind:'clue',x:84,y:436,w:48,h:28,art:A.disk('#3dffa8'),label:'disque vert',clue:()=>clue('Disque C','C = '+S1.C[L()])},
+  {id:'cr',kind:'decor',x:140,y:380,w:90,h:80,art:A.crate(90,80),label:'caisse',txt:'Une caisse de pièces détachées. Elle cache peut-être quelque chose derrière elle.'},
+  {id:'term',kind:'term',x:325,y:330,w:150,h:120,art:A.console(150,120),label:'terminal'}
+ ],
+ steps:[
+  {key:'s1a',title:'La clé de déchiffrement',need:()=>['A','B','C'],
+   body:()=>'<p>Le terminal demande la clé de déchiffrement : la valeur de <b class="math">'+S1.key[L()]+'</b>.</p>',fields:()=>['Clé']},
+  {key:'s1b',title:'Les deux verrous',need:()=>['eq','dist'],
+   body:()=>'<p>Deux verrous restent à ouvrir : trouve l’exposant <b>n</b> de l’écran rouge et l’exposant <b>m</b> de la carte stellaire.</p>',fields:()=>['n =','m =']}
+ ]},
+{ic:'🛸',name:'Le hangar des chasseurs',tag:'Secteur 2 · Transformations du plan',tint:'#1a2430',win:[40,40,180,80],
+ story:'Un chasseur d’entraînement attend ses ordres de vol. Les mécanos ont éparpillé les plaques d’ordres dans le hangar : retrouve-les toutes, ainsi que la position de départ.',
+ objs:[
+  {id:'o4',kind:'clue',x:270,y:50,w:110,h:66,art:A.poster(110,66,'#7fe3ff'),label:'affiche bleue',clue:()=>S2.o[L()][3]?clue('Ordre n°4','Ordre de vol n°4 : '+S2.o[L()][3]+'.'):null,txt:'« Consignes de sécurité : casque obligatoire, même pour les robots. »'},
+  {id:'o2',kind:'clue',x:590,y:60,w:160,h:96,art:A.screen(160,96,'#3dffa8','VOL'),label:'écran vert',clue:()=>clue('Ordre n°2','Ordre de vol n°2 : '+S2.o[L()][1]+'.')},
+  {id:'P',kind:'clue',x:250,y:170,w:280,h:112,art:A.ship(),label:'chasseur',clue:()=>clue('Cockpit du chasseur','Position de départ affichée dans le cockpit : <b>P('+S2.P[L()][0]+' ; '+S2.P[L()][1]+')</b>.')},
+  {id:'pipe',kind:'decor',x:30,y:190,w:60,h:140,art:A.locker(60,140),label:'casier',txt:'Le casier des pilotes : des gants, un casque… et une vieille barre de céréales.'},
+  {id:'o1',kind:'clue',x:92,y:404,w:36,h:28,art:A.note(),label:'papier au sol',clue:()=>clue('Ordre n°1','Ordre de vol n°1 : '+S2.o[L()][0]+'.')},
+  {id:'cr',kind:'decor',x:130,y:360,w:100,h:90,art:A.crate(100,90),label:'caisse à outils',txt:'Des clés, des boulons, un tournevis laser. Rien d’utile ici.'},
+  {id:'bar',kind:'decor',x:610,y:350,w:50,h:70,art:A.barrel(),label:'baril',txt:'Un baril de carburant. Ne pas secouer !'},
+  {id:'o3',kind:'clue',x:672,y:380,w:50,h:70,art:A.barrel(),label:'second baril',clue:()=>clue('Ordre n°3','Une plaque est collée sur ce baril. Ordre de vol n°3 : '+S2.o[L()][2]+'.')},
+  {id:'bip',kind:'decor',x:545,y:250,w:60,h:92,art:A.robot(),label:'robot BIP-7',txt:'« Bip ! Les ordres de vol sont numérotés. Exécute-les bien dans l’ordre, sinon tu finiras dans un astéroïde. »'},
+  {id:'term',kind:'term',x:325,y:340,w:150,h:120,art:A.console(150,120),label:'terminal'}
+ ],
+ steps:[
+  {key:'s2a',title:'Le plan de vol',need:()=>['P','o1','o2','o3'].concat(S2.o[L()][3]?['o4']:[]),
+   body:()=>'<p>Ton chasseur part du point <b>P</b> et exécute les ordres de vol <b>dans l’ordre de leurs numéros</b>. Quelles sont les coordonnées du point d’arrivée <b>T</b> ?</p><div style="text-align:center">'+grid(S2.P[L()])+'</div>',fields:()=>['abscisse de T','ordonnée de T']},
+  {key:'s2b',title:'La console de pilotage',type:'tf',need:()=>[],
+   body:()=>'<p>Avant d’autoriser le décollage, la console exige de valider chaque affirmation.</p>',tf:()=>S2.tf[L()]}
+ ]},
+{ic:'⚡',name:'La salle des réacteurs',tag:'Secteur 3 · Diviseurs et multiples',tint:'#2a1c1c',win:null,
+ story:'Les réacteurs alimentent le bouclier. Observe les balises laser, le bordereau de livraison, la plaque du sas et la réserve de cristaux.',
+ objs:[
+  {id:'reac',kind:'decor',x:330,y:110,w:140,h:180,art:A.reactor(),label:'réacteur',txt:'Le réacteur ronronne doucement. Mieux vaut ne pas y toucher.'},
+  {id:'b1',kind:'clue',x:110,y:205,w:44,h:122,art:A.beacon('#ff5a5a'),label:'balise rouge',clue:()=>clue('Balise rouge','Cette balise clignote toutes les <b>'+S3.b[L()][0]+' secondes</b>.')},
+  {id:'b2',kind:'clue',x:250,y:205,w:44,h:122,art:A.beacon('#4aa8ff'),label:'balise bleue',clue:()=>clue('Balise bleue','Cette balise clignote toutes les <b>'+S3.b[L()][1]+' secondes</b>.')},
+  {id:'b3',kind:'clue',x:510,y:205,w:44,h:122,art:A.beacon('#3dffa8'),label:'balise verte',clue:()=>S3.b[L()][2]?clue('Balise verte','Cette balise clignote toutes les <b>'+S3.b[L()][2]+' secondes</b>.'):null,txt:'Cette balise est en panne : elle reste allumée sans clignoter. Inutile pour la mission.'},
+  {id:'sas',kind:'clue',x:620,y:120,w:130,h:200,art:A.door(130,200),label:'sas',clue:()=>clue('Plaque du sas','Code du sas : le nombre <b class="math">'+S3.sas[L()]+'</b>. Un chiffre est effacé. Une gravure précise : « ce nombre est <b>divisible par 9</b> ».')},
+  {id:'man',kind:'clue',x:40,y:410,w:36,h:28,art:A.note(),label:'bordereau',clue:()=>clue('Bordereau de livraison','À répartir dans des capsules de secours <b>identiques</b>, sans rien laisser : <b>'+S3.man[L()][0]+' combinaisons</b> et <b>'+S3.man[L()][1]+' casques</b>. Il faut le <b>plus grand nombre possible</b> de capsules.')},
+  {id:'cr',kind:'decor',x:80,y:370,w:100,h:90,art:A.crate(100,90),label:'caisse',txt:'Des combinaisons et des casques, en vrac. Il doit y avoir un bordereau quelque part…'},
+  {id:'cri',kind:'clue',x:600,y:370,w:110,h:90,art:A.crate(110,90)+'<polygon points="30,-4 44,-30 58,-4" fill="#7fe3ff"/><polygon points="60,-4 72,-22 84,-4" fill="#c77dff"/>',label:'caisse de cristaux',clue:()=>clue('Réserve de cristaux',S3.cri[L()])},
+  {id:'bar',kind:'decor',x:730,y:390,w:50,h:70,art:A.barrel(),label:'baril',txt:'Liquide de refroidissement. Glacial.'},
+  {id:'term',kind:'term',x:325,y:345,w:150,h:120,art:A.console(150,120),label:'terminal'}
+ ],
+ steps:[
+  {key:'s3a',title:'Balises et capsules',need:()=>['b1','b2','man'].concat(S3.b[L()][2]?['b3']:[]),
+   body:()=>'<div class="callout"><b>1.</b> Les balises viennent de clignoter toutes ensemble. Dans combien de secondes clignoteront-elles de nouveau <b>toutes ensemble</b> ?</div><div class="callout"><b>2.</b> Combien de capsules de secours faut-il préparer, au maximum ?</div>',fields:()=>['secondes','capsules']},
+  {key:'s3b',title:'Le sas et les cristaux',need:()=>['sas','cri'],
+   body:()=>'<div class="callout"><b>1.</b> Quel est le chiffre effacé sur la plaque du sas ?</div><div class="callout"><b>2.</b> Réponds à la question de la réserve de cristaux.</div>',fields:()=>['chiffre effacé',S3.criL[L()]]}
+ ]},
+{ic:'💎',name:'La salle des cristaux',tag:'Secteur 4 · Axes et centres de symétrie',tint:'#1c2a26',win:[320,30,160,80],
+ story:'Quatre cristaux taillés reposent sur leurs socles. Examine-les de près, puis cherche les informations sur les générateurs de bouclier.',
+ objs:[0,1,2,3].map(k=>({id:'k'+k,kind:'clue',x:[60,230,470,640][k],y:150,w:100,h:150,art:'',dyn:()=>A.ped(SH[KR[L()][k]].s),label:'cristal '+(k+1),clue:()=>{const s=SH[KR[L()][k]];return clue('Cristal n°'+(k+1),'<div style="text-align:center">'+big(s.s)+'<br><b>'+s.n+'</b> '+(s.note||'')+'</div>');}})).concat([
+  {id:'gen',kind:'clue',x:90,y:40,w:150,h:80,art:A.screen(150,80,'#ffd54a','BOUCLIER'),label:'écran doré',clue:()=>clue('Générateur principal',S4.gen[L()])},
+  {id:'gen2',kind:'clue',x:700,y:420,w:36,h:28,art:A.note(),label:'note au sol',clue:()=>clue(L()===0?'Note du gardien':'Générateur de secours',S4.gen2[L()])},
+  {id:'pl',kind:'decor',x:735,y:240,w:50,h:80,art:A.plant(),label:'plante',txt:'Une plante de la planète Verdia. Elle adore la lumière des cristaux.'},
+  {id:'po',kind:'decor',x:570,y:40,w:110,h:66,art:A.poster(110,66,'#c77dff'),label:'affiche',txt:'« Un cristal bien taillé est un cristal symétrique. » – Maître tailleur Orlan'},
+  {id:'bip',kind:'decor',x:20,y:345,w:60,h:92,art:A.robot(),label:'robot BIP-7',txt:'« Bip ! Un axe de symétrie, c’est une droite qui plie la figure exactement sur elle-même. Compte-les bien ! »'},
+  {id:'term',kind:'term',x:325,y:345,w:150,h:120,art:A.console(150,120),label:'terminal'}
+ ]),
+ steps:[
+  {key:'s4a',title:'Les cristaux taillés',need:()=>['k0','k1','k2','k3'],
+   body:()=>'<p>Combien d’<b>axes de symétrie</b> possède chacun des quatre cristaux ?</p><div class="figs">'+KR[L()].map((k,i)=>'<div class="fig"><svg viewBox="0 0 100 92">'+SH[k].s+'</svg><div class="cap">'+SH[k].n+'</div><small class="mut">'+(SH[k].note||'&nbsp;')+'</small><br>{{'+i+'}}</div>').join('')+'</div>',inline:true,fields:()=>KR[L()]},
+  {key:'s4b',title:'Les générateurs de bouclier',need:()=>['gen','gen2'],
+   body:()=>'<p>Utilise les informations trouvées dans la salle pour compléter les réglages.</p>',fields:()=>S4.f[L()]}
+ ]},
+{ic:'🍲',name:'Le mess des pilotes',tag:'Secteur 5 · Fractions, première approche',tint:'#2a2418',win:[560,40,180,80],
+ story:'Le distributeur de rations cache le dernier chiffre. Ses cartes de rations ont été dispersées dans tout le mess : retrouve-les toutes !',
+ objs:[
+  {id:'rec',kind:'clue',x:60,y:50,w:170,h:100,art:A.screen(170,100,'#7fe3ff','MENU'),label:'écran du menu',clue:()=>clue('Écran du menu','Réglages du distributeur :<div class="math" style="font-size:1.3rem;margin-top:8px">'+S5.rec[L()]+'</div>')},
+  {id:'sh',kind:'decor',x:270,y:150,w:170,h:10,art:A.shelf(170),label:'étagère',txt:'Des boîtes de soupe lunaire et de purée d’astéroïde. Appétissant…'},
+  {id:'c0',kind:'clue',x:374,y:118,w:36,h:28,art:A.note(),label:'carte sur l’étagère',clue:()=>cardClue(0)},
+  {id:'fr',kind:'decor',x:690,y:160,w:80,h:170,art:A.locker(80,170),label:'frigo',txt:'Le frigo est vide. Les pilotes ont tout mangé avant l’alerte.'},
+  {id:'c1',kind:'clue',x:712,y:128,w:36,h:28,art:A.note(),label:'carte sur le frigo',clue:()=>cardClue(1)},
+  {id:'t1',kind:'decor',x:80,y:330,w:200,h:80,art:A.table(200,80),label:'table',txt:'Une table du mess. Quelqu’un a oublié son plateau.'},
+  {id:'c2',kind:'clue',x:110,y:312,w:70,h:24,art:A.tray(),label:'plateau',clue:()=>cardClue(2)},
+  {id:'st',kind:'decor',x:300,y:400,w:40,h:42,art:A.stool(),label:'tabouret',txt:'Un tabouret. Solide, mais pas très confortable.'},
+  {id:'c3',kind:'clue',x:160,y:440,w:36,h:28,art:A.note(),label:'carte sous la table',clue:()=>cardClue(3)},
+  {id:'pl',kind:'decor',x:600,y:360,w:50,h:80,art:A.plant(),label:'plante',txt:'Une plante décorative. Ses feuilles cachent peut-être quelque chose…'},
+  {id:'c4',kind:'clue',x:646,y:424,w:36,h:28,art:A.note(),label:'papier près de la plante',clue:()=>CARDS[L()][4]?cardClue(4):null,txt:'Un ticket de caisse : « 2 soupes lunaires, 1 jus de comète ». Sans intérêt.'},
+  {id:'bip',kind:'decor',x:480,y:240,w:60,h:92,art:A.robot(),label:'robot BIP-7',txt:'« Bip ! Il te faut TOUTES les cartes de rations avant de pouvoir les ranger. Cherche partout : dessus, dessous, derrière ! »'},
+  {id:'term',kind:'term',x:325,y:210,w:150,h:120,art:A.console(150,120),label:'distributeur'}
+ ],
+ steps:[
+  {key:'s5a',title:'Les dosages équivalents',need:()=>['rec'],
+   body:()=>'<p>Complète les égalités de fractions affichées sur l’écran du menu : que valent <b>x</b> et <b>y</b> ?</p>',fields:()=>['x =','y =']},
+  {key:'s5b',title:'Les cartes de rations',type:'order',need:()=>CARDS[L()].map((c,i)=>'c'+i),
+   body:()=>'<p><b>Range les cartes de rations de la plus petite à la plus grande</b> en les touchant dans l’ordre.</p>',items:()=>CARDS[L()].map(c=>({id:c.id,html:cardHtml(c)}))}
+ ]},
+{ic:'🎖️',name:'La salle de commandement',tag:'Activation du bouclier',tint:'#221a2e',win:[200,30,400,130],final:true,
+ story:'Par la baie vitrée, l’Armada de l’Ombre approche. Le pupitre du bouclier attend son code… mais dans quel ordre faut-il entrer les chiffres ?',
+ objs:[
+  {id:'arm',kind:'decor',x:215,y:40,w:370,h:110,art:A.armada(),label:'baie vitrée',txt:'Les vaisseaux de l’Armada de l’Ombre grossissent à vue d’œil. Vite !'},
+  {id:'ord',kind:'clue',x:50,y:180,w:120,h:120,art:A.poster(120,120,'#ffd54a')+ORDER.map((o,k)=>'<text x="'+(16+k*20)+'" y="90" font-size="18" fill="'+COL[o].c+'">'+COL[o].s+'</text>').join(''),label:'affiche du bouclier',clue:()=>clue('Protocole du bouclier','Ordre d’activation des cristaux :<div style="font-size:2.2rem;letter-spacing:.25em;margin-top:8px">'+ORDER.map(o=>'<span style="color:'+COL[o].c+'">'+COL[o].s+'</span>').join('')+'</div><small class="mut">'+ORDER.map(o=>COL[o].n).join(' → ')+'</small>')},
+  {id:'se',kind:'decor',x:640,y:190,w:110,h:130,art:A.locker(110,130),label:'armoire',txt:'L’armoire des uniformes de commandants. Un jour, peut-être…'},
+  {id:'bip',kind:'decor',x:560,y:330,w:60,h:92,art:A.robot(),label:'robot BIP-7',txt:'« Bip ! Chaque secteur t’a donné un chiffre sur un cristal coloré. Mais l’ordre des secteurs n’est pas forcément le bon ordre… Observe la salle ! »'},
+  {id:'term',kind:'term',x:325,y:320,w:150,h:120,art:A.console(150,120),label:'pupitre du bouclier'}
+ ],steps:[]}
+];
+
+/* ---------- décors réalistes : zones cliquables (repère 2576 x 1455) ---------- */
+const VW=2576,VH=1455;
+const noteAt=(x,y)=>'<g transform="translate('+x+','+y+') scale(3)">'+A.note()+'</g>';
+const D=(id,x,y,w,h,label,txt)=>({id:id,kind:'decor',x:x,y:y,w:w,h:h,label:label,txt:txt});
+const C=(id,x,y,w,h,label,clueFn,extra)=>Object.assign({id:id,kind:'clue',x:x,y:y,w:w,h:h,label:label,clue:clueFn},extra||{});
+const T=(x,y,w,h,label)=>({id:'term',kind:'term',x:x,y:y,w:w,h:h,label:label||'terminal'});
+const KX=[850,1130,1432,1712];
+const NEW=[
+[ D('win',1010,190,530,500,'hublot','Par le hublot, la galaxie semble paisible. Pour combien de temps ?'),
+  D('lock',0,170,480,800,'armoire','Une armoire d’archives. Ses portes sont verrouillées… mais une niche est restée ouverte.'),
+  D('shl',650,220,255,590,'étagères de gauche','Des centaines de cylindres de données, tous identiques. Rien d’utile ici.'),
+  D('shr',1640,220,255,590,'étagères de droite','Encore des cylindres de données. Les plans du bouclier ne sont pas rangés ici.'),
+  D('cr',0,960,510,330,'caisse','Une caisse blindée, fermée à clé. Regarde plutôt ce qui est posé dessus.'),
+  D('tab',1930,830,640,430,'table','Une table en métal, qui porte le projecteur holographique.'),
+  D('bip',1580,750,180,350,'robot BIP-7','« Bip-bip ! Clique partout, cadet : trois disques de données sont cachés dans la salle. Les objets déjà fouillés portent une coche verte. »'),
+  C('C',235,565,160,85,'disque vert',()=>clue('Disque C','C = '+S1.C[L()])),
+  C('B',170,955,175,90,'disque bleu',()=>clue('Disque B','B = '+S1.B[L()])),
+  C('A',1455,830,115,70,'disque rouge',()=>clue('Disque A','A = '+S1.A[L()])),
+  C('eq',2160,170,350,360,'écran rouge',()=>clue('Écran rouge','<span class="math">'+S1.eq[L()]+'</span>')),
+  C('dist',2040,560,480,270,'carte stellaire',()=>clue('Carte stellaire',S1.dist[L()])),
+  T(870,725,580,440) ],
+[ D('win',505,225,760,250,'baie vitrée','L’espace, calme et immense. Le chasseur a hâte d’y retourner.'),
+  D('lock',0,270,285,560,'casier','Le casier des pilotes : des gants, un casque… et une vieille barre de céréales.'),
+  D('tool',30,840,370,210,'caisse à outils','Des clés, des boulons, un tournevis laser. Rien d’utile ici.'),
+  D('wr',150,1050,200,70,'clés plates','Deux clés plates oubliées par un mécano pressé.'),
+  D('coil',400,895,200,80,'câble','Un câble enroulé. Attention à ne pas trébucher.'),
+  D('hose',2160,820,330,100,'tuyau','Un tuyau de ravitaillement, vide.'),
+  D('bip',1700,915,250,460,'robot BIP-7','« Bip ! Les ordres de vol sont numérotés. Exécute-les bien dans l’ordre, sinon tu finiras dans un astéroïde. »'),
+  C('o4',1410,225,355,225,'affiche bleue',()=>S2.o[L()][3]?clue('Ordre n°4','Ordre de vol n°4 : '+S2.o[L()][3]+'.'):null,{txt:'« Consignes de sécurité : casque obligatoire, même pour les robots. »'}),
+  C('o2',2065,150,480,400,'écran vert',()=>clue('Ordre n°2','Ordre de vol n°2 : '+S2.o[L()][1]+'.')),
+  C('P',750,385,1060,440,'chasseur',()=>clue('Cockpit du chasseur','Position de départ affichée dans le cockpit : <b>P('+S2.P[L()][0]+' ; '+S2.P[L()][1]+')</b>.')),
+  C('o1',295,985,240,100,'papier au sol',()=>clue('Ordre n°1','Ordre de vol n°1 : '+S2.o[L()][0]+'.')),
+  C('o3',2295,590,281,250,'barils',()=>clue('Ordre n°3','Une plaque est collée sur un baril. Ordre de vol n°3 : '+S2.o[L()][2]+'.')),
+  T(740,880,950,420) ],
+[ D('reac',1030,150,500,720,'réacteur','Le réacteur crépite d’énergie. Mieux vaut ne pas y toucher.'),
+  D('cr',40,880,415,260,'caisse','Des combinaisons et des casques, en vrac. Il doit y avoir un bordereau quelque part…'),
+  D('bar',385,750,180,280,'baril givré','Liquide de refroidissement. Glacial.'),
+  C('b1',630,410,170,480,'balise rouge',()=>clue('Balise rouge','Cette balise clignote toutes les <b>'+S3.b[L()][0]+' secondes</b>.')),
+  C('b2',880,475,140,330,'balise bleue',()=>clue('Balise bleue','Cette balise clignote toutes les <b>'+S3.b[L()][1]+' secondes</b>.')),
+  C('b3',1660,425,190,480,'balise verte',()=>S3.b[L()][2]?clue('Balise verte','Cette balise clignote toutes les <b>'+S3.b[L()][2]+' secondes</b>.'):null,{txt:'Cette balise est en panne : elle reste allumée sans clignoter. Inutile pour la mission.'}),
+  C('sas',2085,340,450,560,'sas',()=>clue('Plaque du sas','Code du sas : le nombre <b class="math">'+S3.sas[L()]+'</b>. Un chiffre est effacé. Une gravure précise : « ce nombre est <b>divisible par 9</b> ».')),
+  C('man',310,1065,205,90,'bordereau',()=>clue('Bordereau de livraison','À répartir dans des capsules de secours <b>identiques</b>, sans rien laisser : <b>'+S3.man[L()][0]+' combinaisons</b> et <b>'+S3.man[L()][1]+' casques</b>. Il faut le <b>plus grand nombre possible</b> de capsules.')),
+  C('cri',2005,900,560,440,'caisse de cristaux',()=>clue('Réserve de cristaux',S3.cri[L()])),
+  T(720,1000,1110,455) ],
+[ D('win',965,185,630,450,'hublot','Une nébuleuse violette. Les cristaux semblent vibrer à sa lumière.'),
+  D('pl',2150,575,260,380,'plante','Une plante de la planète Verdia. Elle adore la lumière des cristaux.'),
+  D('po',2255,80,255,575,'affiche','« Un cristal bien taillé est un cristal symétrique. » – Maître tailleur Orlan'),
+  D('bip',255,730,190,220,'robot BIP-7','« Bip ! Un axe de symétrie, c’est une droite qui plie la figure exactement sur elle-même. Compte-les bien ! »')
+ ].concat([0,1,2,3].map(k=>C('k'+k,KX[k]-105,455,210,460,'cristal '+(k+1),()=>{const s=SH[KR[L()][k]];return clue('Cristal n°'+(k+1),'<div style="text-align:center">'+big(s.s)+'<br><b>'+s.n+'</b> '+(s.note||'')+'</div>');},{dyn:()=>'<g transform="translate('+(KX[k]-90)+',468) scale(1.8)" style="filter:drop-shadow(0 0 6px #ffd54a)">'+SH[KR[L()][k]].s+'</g>'}))).concat([
+  C('gen',0,215,385,440,'écran doré',()=>clue('Générateur principal',S4.gen[L()])),
+  C('gen2',2105,1010,260,90,'feuille au sol',()=>clue(L()===0?'Note du gardien':'Générateur de secours',S4.gen2[L()])),
+  T(520,985,1540,470) ]),
+[ D('win',2125,60,451,520,'baie vitrée','La Voie lactée. Les pilotes aiment manger face aux étoiles.'),
+  D('sh',520,365,255,175,'étagère','Des boîtes de soupe lunaire et de purée d’astéroïde. Appétissant…'),
+  D('fr',1825,265,250,600,'frigo','Le frigo est vide. Les pilotes ont tout mangé avant l’alerte.'),
+  D('t1',0,775,885,260,'table','Une table du mess. Quelqu’un a oublié son plateau.'),
+  D('tray',250,780,430,115,'plateau','Deux rations entamées et un gobelet. Rien de plus… à part ce papier ?'),
+  D('st',610,975,330,375,'tabouret','Un tabouret. Solide, mais pas très confortable.'),
+  D('pl',2235,565,341,600,'plante','Une plante décorative. Ses feuilles cachent peut-être quelque chose à son pied…'),
+  D('bip',1610,630,175,235,'robot BIP-7','« Bip ! Il te faut TOUTES les cartes de rations avant de pouvoir les ranger. Cherche partout : dessus, dessous, derrière ! »'),
+  C('rec',40,55,455,585,'écran du menu',()=>clue('Écran du menu','Réglages du distributeur :<div class="math" style="font-size:1.3rem;margin-top:8px">'+S5.rec[L()]+'</div>')),
+  C('c0',770,400,108,84,'carte près de l’étagère',()=>cardClue(0),{art:noteAt(770,400)}),
+  C('c1',1895,185,108,84,'carte sur le frigo',()=>cardClue(1),{art:noteAt(1895,185)}),
+  C('c2',560,725,108,84,'carte sur le plateau',()=>cardClue(2),{art:noteAt(560,725)}),
+  C('c3',70,1180,108,84,'carte sous la table',()=>cardClue(3),{art:noteAt(70,1180)}),
+  C('c4',2130,1150,108,84,'papier près de la plante',()=>CARDS[L()][4]?cardClue(4):null,{art:noteAt(2130,1150),txt:'Un ticket de caisse : « 2 soupes lunaires, 1 jus de comète ». Sans intérêt.'}),
+  T(975,175,530,615,'distributeur') ],
+[ D('arm',545,180,1470,570,'baie vitrée','Les vaisseaux de l’Armada de l’Ombre grossissent à vue d’œil. Vite !'),
+  D('se',2270,180,300,730,'armoire','L’armoire des uniformes de commandants. Un jour, peut-être…'),
+  D('tb',65,735,150,110,'tablettes','Deux tablettes éteintes. Leur batterie est à plat.'),
+  D('bip',2075,680,220,320,'robot BIP-7','« Bip ! Chaque secteur t’a donné un chiffre sur un cristal coloré. Mais l’ordre des secteurs n’est pas forcément le bon ordre… Observe la salle ! »'),
+  C('ord',85,155,275,550,'tableau du bouclier',()=>clue('Protocole du bouclier','Ordre d’activation des cristaux :<div style="font-size:2.2rem;letter-spacing:.25em;margin-top:8px">'+ORDER.map(o=>'<span style="color:'+COL[o].c+'">'+COL[o].s+'</span>').join('')+'</div><small class="mut">'+ORDER.map(o=>COL[o].n).join(' → ')+'</small>'),{art:ORDER.map((o,k)=>'<text x="222" y="'+(250+k*88)+'" text-anchor="middle" font-size="64" fill="'+COL[o].c+'" style="filter:drop-shadow(0 0 8px '+COL[o].c+')">'+COL[o].s+'</text>').join('')}),
+  T(590,760,1380,560,'pupitre du bouclier') ]
+];
+NEW.forEach((o,i)=>{SCENES[i].objs=o;});
+function cardClue(i){const c=CARDS[L()][i];return clue('Carte de rations','<div style="font-size:2rem;text-align:center">'+cardHtml(c)+'</div>');}
+
+/* ---------- état ---------- */
+const fresh=()=>({started:false,lv:1,elapsed:0,hints:0,scans:0,over:false,done:false,prog:[0,0,0,0,0],digits:[null,null,null,null,null],hintShown:{},found:{}});
+let state=fresh();let tf=[],seq=[],wrong=0,tick=null;
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(state));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.started&&!s.done&&Array.isArray(s.prog)&&s.prog.length===5&&s.found)return s;}catch(e){}return null;}
+function wipe(){try{localStorage.removeItem(SAVE);}catch(e){}}
+function restart(){wipe();clearInterval(tick);state=fresh();$('#top').classList.remove('on');closeModal();renderIntro();}
+function fmt(s){const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');}
+function updTimer(){
+  const t=$('#timer');const rem=LIMIT-state.elapsed;
+  if(rem>=0){t.textContent=fmt(rem);t.className=rem<=300?'low':'';}else{t.textContent='+'+fmt(-rem);t.className='over';}
+  $('#hintc').textContent=LV[state.lv].name+' '+LV[state.lv].st+(state.hints+state.scans?' · 🤖 '+(state.hints+state.scans):'');
+}
+function updSlots(){$('#slots').innerHTML=state.digits.map((d,i)=>'<div class="slot'+(d!==null?' on':'')+'" style="'+(d!==null?'border-color:'+COL[i].c+';color:'+COL[i].c+';text-shadow:none':'')+'" title="Secteur '+(i+1)+'"><small>'+COL[i].s+'</small>'+(d!==null?d:'?')+'</div>').join('');}
+function startTimer(){
+  $('#top').classList.add('on');updSlots();updTimer();clearInterval(tick);
+  tick=setInterval(()=>{if(state.done)return;state.elapsed++;updTimer();save();if(state.elapsed>=LIMIT&&!state.over){state.over=true;showOver();}},1000);
+}
+function penalty(sec,msg){state.elapsed+=sec;updTimer();save();toast(msg);if(state.elapsed>=LIMIT&&!state.over){state.over=true;showOver();}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400);}
+function closeModal(){$('#modal').classList.remove('on');}
+function pop(html){$('#modalbox').innerHTML=html+'<div class="row" style="justify-content:center"><button class="btn" id="mclose">Fermer</button></div>';$('#modal').classList.add('on');$('#mclose').onclick=closeModal;$('#mclose').focus();}
+function showOver(){
+  $('#modalbox').innerHTML='<h2 style="color:var(--bad)">⚠ Temps écoulé</h2><p>L’Armada de l’Ombre est en vue… mais ses vaisseaux ne sont pas encore à portée. Tu peux <b>continuer sans limite</b> pour activer le bouclier.</p><div class="row" style="justify-content:center"><button class="btn" id="mcont">Continuer</button><button class="btn sec" id="mrest">Recommencer</button></div>';
+  $('#modal').classList.add('on');$('#mcont').onclick=closeModal;$('#mrest').onclick=restart;
+}
+function setView(h){$('#view').innerHTML=h;window.scrollTo(0,0);}
+const fk=(i,id)=>i+':'+id;
+const isClue=o=>o.kind==='clue'&&o.clue()!==null;
+const clues=i=>SCENES[i].objs.filter(isClue);
+const nFound=i=>clues(i).filter(o=>state.found[fk(i,o.id)]).length;
+
+/* ---------- écrans ---------- */
+function renderIntro(){
+  let prof='';
+  if(location.hash==='#prof'){try{prof='<div class="panel prof"><h2>Corrigé (mode enseignant)</h2>'+decodeURIComponent(escape(atob(CORR)))+'</div>';}catch(e){}}
+  const sv=load();
+  setView('<div class="hero"><div class="herot"><h1>Les Mathématiciens<br>de la Galaxie</h1><p class="sub">Alerte à l’Athénée d’Orion</p><p><small>Escape game de mathématiques · 2<sup>e</sup> secondaire · 30 minutes</small></p></div></div><div class="panel">'
+   +'<div class="story">Aux confins de la galaxie, l’<b>Athénée d’Orion</b> forme les meilleurs cadets-pilotes de la Ligue des Mondes libres. Alerte ! L’<b>Armada de l’Ombre</b> vient de sortir de l’hyperespace et sera à portée de tir dans <b>30 minutes</b>. Seul le <b>bouclier planétaire</b> peut protéger l’athénée, mais son <b>code d’activation à 5 chiffres</b> a été dispersé dans cinq secteurs. Cadets, à vous de devenir les <b>Mathématiciens de la Galaxie</b>…</div>'
+   +'<h3 style="margin-top:1.2em">Briefing de mission</h3><ul><li><b>Explorez</b> chaque salle : touchez les objets pour les fouiller. Les indices sont parfois bien cachés !</li><li>Quand vous avez assez d’indices, utilisez le <b>terminal</b> de la salle. Chaque secteur a 2 énigmes et donne <b>un chiffre</b> sur un cristal coloré.</li><li>Avec les 5 chiffres, foncez à la <b>salle de commandement</b>… et observez-la bien.</li><li>Le robot <b>BIP-7</b> peut scanner une salle (−30 s) ou vous aider pour une énigme (−1 min).</li><li>Prévoyez un brouillon, un crayon et une calculatrice.</li></ul>'
+   +(sv?'<div class="row"><button class="btn" id="resume">Reprendre la mission ('+LV[sv.lv].name+' · '+fmt(Math.max(LIMIT-sv.elapsed,0))+')</button></div>':'')
+   +'<h3 style="margin-top:1.2em">'+(sv?'Ou commencer une nouvelle mission : choisis ton grade':'Choisis ton grade pour lancer la mission')+'</h3><div class="lvs">'+LV.map((l,k)=>'<button class="lv" data-l="'+k+'"><span class="stt">'+l.st+'</span><b>'+l.name+'</b><span>'+l.desc+'</span></button>').join('')+'</div></div>'+prof);
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{wipe();state=fresh();state.lv=+b.dataset.l;state.started=true;save();startTimer();renderMap();});
+  if(sv)$('#resume').onclick=()=>{state=sv;startTimer();renderMap();};
+}
+const DOORS=[[345,640,240,280],[752,650,225,270],[1175,645,225,195],[1595,645,225,270],[1992,640,240,280],[1115,255,345,290]];
+const SHORT=['Archives','Hangar','Réacteurs','Cristaux','Mess','Commandement'];
+function renderMap(){
+  const all=state.digits.every(d=>d!==null);
+  let svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="scn" role="group" aria-label="Grand hall de l’athénée"><image href="img/hub.jpg" width="'+VW+'" height="'+VH+'" preserveAspectRatio="none"/>';
+  DOORS.forEach((d,i)=>{
+    const fin=i===5,done=!fin&&state.prog[i]>=SCENES[i].steps.length,c=fin?'#ffd54a':COL[i].c,cx=d[0]+d[2]/2;
+    svg+='<g class="door" data-r="'+i+'" tabindex="0" role="button" aria-label="'+SCENES[i].name+'">'
+      +'<rect x="'+(cx-150)+'" y="'+(d[1]-78)+'" width="300" height="58" rx="10" fill="#000" fill-opacity=".72" stroke="'+c+'" stroke-width="3"/><text x="'+cx+'" y="'+(d[1]-36)+'" text-anchor="middle" font-size="'+(fin?30:38)+'" font-weight="700" fill="'+c+'" font-family="Orbitron,sans-serif">'+(fin?'':(i+1)+' · ')+SHORT[i].toUpperCase()+'</text>'
+      +(done?'<rect x="'+d[0]+'" y="'+d[1]+'" width="'+d[2]+'" height="'+d[3]+'" fill="#000" fill-opacity=".55"/><text x="'+cx+'" y="'+(d[1]+d[3]/2+50)+'" text-anchor="middle" font-size="150" font-weight="700" fill="'+c+'" font-family="Share Tech Mono,monospace" style="filter:drop-shadow(0 0 14px '+c+')">'+state.digits[i]+'</text><text x="'+cx+'" y="'+(d[1]+62)+'" text-anchor="middle" font-size="50" fill="'+c+'">'+COL[i].s+' ✓</text>'
+        :'<text x="'+cx+'" y="'+(d[1]+d[3]/2+34)+'" text-anchor="middle" font-size="96">'+(fin?(all?'🔓':'🔒'):SCENES[i].ic)+'</text>')
+      +'<rect class="hit" x="'+(d[0]-12)+'" y="'+(d[1]-80)+'" width="'+(d[2]+24)+'" height="'+(d[3]+92)+'" rx="14" fill="transparent"/></g>';
+  });
+  svg+='</svg>';
+  let h='<div class="panel"><h2>Le grand hall de l’athénée</h2><p class="hintc">Chaque porte mène à un secteur. Touchez une porte pour entrer ; la porte dorée mène à la salle de commandement.</p><div class="scw">'+svg+'</div><div class="legend">';
+  SCENES.forEach((r,i)=>{
+    const p=state.prog[i],n=r.steps.length,d=!r.final&&p>=n,c=r.final?'#ffd54a':COL[i].c;
+    h+='<button class="room'+(d?' done':'')+'" data-r="'+i+'" style="border-left:4px solid '+c+'"><b>'+r.ic+' '+r.name+'</b><span class="tag">'+r.tag+'</span><span class="st">'+(r.final?(all?'Tu as les 5 chiffres : fonce !':'Chiffres : '+state.digits.filter(x=>x!==null).length+'/5'):(d?'✔ SÉCURISÉ · cristal <span style="color:'+c+'">'+COL[i].s+'</span> = '+state.digits[i]:'Indices : '+nFound(i)+'/'+clues(i).length+' · énigme '+(p+1)+'/'+n))+'</span></button>';
+  });
+  h+='</div></div>';
+  setView(h);
+  document.querySelectorAll('.room,.door').forEach(b=>{const go=()=>renderScene(+b.dataset.r);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go();}};});
+}
+function renderScene(i){
+  const sc=SCENES[i];
+  let svg='<svg viewBox="0 0 '+VW+' '+VH+'" class="scn" role="group" aria-label="'+sc.name+'"><image href="img/s'+i+'.jpg" width="'+VW+'" height="'+VH+'" preserveAspectRatio="none"/>';
+  const rank={decor:0,term:1,clue:2};
+  sc.objs.slice().sort((p,q)=>rank[p.kind]-rank[q.kind]).forEach(o=>{
+    const cl=isClue(o),f=state.found[fk(i,o.id)];
+    svg+='<g class="hs'+(o.kind==='term'?' term':'')+'" data-o="'+o.id+'" data-k="'+(o.kind==='term'?'term':(cl?(f?'done':'clue'):'decor'))+'" tabindex="0" role="button" aria-label="'+o.label+'">'+(o.dyn?o.dyn():(o.art||''))+'<rect class="hit" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="14" fill="transparent"/>'+(cl&&f?'<g transform="translate('+(o.x+o.w-18)+','+(o.y+18)+')"><circle r="30" fill="#3dffa8" stroke="#012" stroke-width="3"/><text y="13" text-anchor="middle" font-size="40" font-weight="700" fill="#012">✓</text></g>':'')+'</g>';
+  });
+  svg+='</svg>';
+  const tot=clues(i).length,nf=nFound(i);
+  let h='<div class="row" style="justify-content:space-between;margin-top:0"><button class="btn sec small" id="back">← Plan</button><span class="hintc">'+sc.tag+'</span></div>';
+  h+='<div class="panel"><h2>'+sc.ic+' '+sc.name+'</h2><div class="story">'+sc.story+'</div><div class="scw">'+svg+'</div>';
+  h+='<div class="row" style="justify-content:space-between"><span class="cnt">🔎 Indices trouvés : <b>'+nf+' / '+tot+'</b></span><button class="btn sec small" id="scan"'+(nf>=tot?' disabled':'')+'>🤖 Scanner de BIP-7 (−30 s)</button></div>';
+  h+='<p class="hintc">Touche les objets pour les fouiller, puis utilise le terminal doré.</p></div>';
+  setView(h);
+  $('#back').onclick=renderMap;
+  $('#scan').onclick=()=>{state.scans++;penalty(SCAN,'🤖 Scan en cours : −30 secondes');document.querySelectorAll('.hs[data-k="clue"]').forEach(g=>g.classList.add('ping'));setTimeout(()=>document.querySelectorAll('.ping').forEach(g=>g.classList.remove('ping')),6000);};
+  document.querySelectorAll('.hs').forEach(g=>{const go=()=>openObj(i,g.dataset.o);g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+}
+function openObj(i,id){
+  const sc=SCENES[i],o=sc.objs.find(x=>x.id===id);
+  if(o.kind==='term'){return sc.final?renderFinal():renderLock(i);}
+  if(isClue(o)){
+    const c=o.clue(),isNew=!state.found[fk(i,id)];
+    state.found[fk(i,id)]=true;save();
+    if(isNew)renderScene(i);
+    pop('<h3>'+(isNew?'✨ Indice trouvé · ':'')+c.t+'</h3><div class="cluebox">'+c.h+'</div><p class="hintc">Cet indice est noté dans ton carnet de bord (visible au terminal).</p>');
+  } else pop('<h3>'+o.label.charAt(0).toUpperCase()+o.label.slice(1)+'</h3><p>'+o.txt+'</p>');
+}
+function carnet(i,ids){
+  const sc=SCENES[i];const list=sc.objs.filter(o=>isClue(o)&&state.found[fk(i,o.id)]&&(!ids||ids.includes(o.id)));
+  if(!list.length)return '';
+  return '<details class="carnet" open><summary>📓 Carnet de bord</summary>'+list.map(o=>{const c=o.clue();return '<div class="cl"><b>'+c.t+' :</b> '+c.h+'</div>';}).join('')+'</details>';
+}
+function bar(i){const n=SCENES[i].steps.length,p=state.prog[i];let s='<div class="bar">';for(let k=0;k<n;k++)s+='<i class="'+(k<p?'on':(k===p?'cur':''))+'"></i>';return s+'</div>';}
+const inl=(k)=>'<input class="fin sm" data-i="'+k+'" inputmode="numeric" autocomplete="off" aria-label="réponse '+(k+1)+'">';
+function renderLock(i){
+  const r=SCENES[i],p=state.prog[i];
+  if(p>=r.steps.length)return renderReveal(i);
+  const st=r.steps[p],need=st.need(),miss=need.filter(id=>!state.found[fk(i,id)]).length;
+  tf=[];seq=[];wrong=0;
+  let h='<div class="row" style="justify-content:space-between;margin-top:0"><button class="btn sec small" id="back">← Retour à la salle</button><span class="hintc">'+r.tag+'</span></div>';
+  h+='<div class="panel"><h2>'+r.ic+' Terminal · '+r.name+'</h2>'+bar(i)+'<h3>Énigme '+(p+1)+' · '+st.title+'</h3>';
+  if(miss>0){
+    h+='<div class="hintbox">🔒 <b>Données manquantes.</b> Il te manque encore <b>'+miss+' indice'+(miss>1?'s':'')+'</b> pour cette énigme. Retourne fouiller la salle !</div>'+carnet(i,need)+'</div>';
+    setView(h);$('#back').onclick=()=>renderScene(i);return;
+  }
+  const key=state.lv+'_'+st.key;
+  let body=st.body();
+  if(st.inline)body=body.replace(/\{\{(\d)\}\}/g,(m,k)=>inl(+k));
+  h+=(st.type==='order'?'':carnet(i,need))+'<form id="frm" autocomplete="off"><div id="puz">'+body+'</div>';
+  if(st.type==='tf'){
+    h+=st.tf().map((q,k)=>'<div class="tfrow"><div class="q">'+(k+1)+'. '+q+'</div><div><button type="button" class="tfb" data-k="'+k+'" data-v="V">Vrai</button> <button type="button" class="tfb" data-k="'+k+'" data-v="F">Faux</button></div></div>').join('');
+  } else if(st.type==='order'){
+    h+='<div class="tiles" id="tiles">'+st.items().map(it=>'<button type="button" class="tile" data-id="'+it.id+'">'+it.html+'</button>').join('')+'</div><div class="seq" id="seq"><span class="lt">plus petite →</span></div><button type="button" class="btn sec small" id="clr">Effacer</button>';
+  } else if(!st.inline){
+    h+='<div>'+st.fields().map((f,k)=>'<label class="fld">'+f+'<input class="fin" data-i="'+k+'" inputmode="text" autocomplete="off"></label>').join('')+'</div>';
+  }
+  h+='<div class="row"><button class="btn" type="submit">Valider</button><button class="btn sec" type="button" id="hint">🤖 Aide de BIP-7 (−1 min)</button></div><div class="fb" id="fb" aria-live="polite"></div><div id="hb"></div></form></div>';
+  setView(h);
+  $('#back').onclick=()=>renderScene(i);
+  const showHint=()=>{$('#hb').innerHTML='<div class="hintbox">🤖 <b>BIP-7 :</b> '+HINT[st.key]()+'</div>';};
+  if(state.hintShown[key])showHint();
+  $('#hint').onclick=()=>{if(!state.hintShown[key]){state.hintShown[key]=true;state.hints++;penalty(PENALTY,'🤖 BIP-7 t’aide : −1 minute');}showHint();};
+  if(st.type==='tf'){document.querySelectorAll('.tfb').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;tf[k]=b.dataset.v;document.querySelectorAll('.tfb[data-k="'+k+'"]').forEach(x=>x.classList.toggle('on',x===b));});}
+  if(st.type==='order'){
+    const items=st.items();
+    const draw=()=>{$('#seq').innerHTML='<span class="lt">plus petite →</span>'+seq.map(id=>'<span class="tile">'+items.find(it=>it.id===id).html+'</span>').join('')+'<span class="lt">→ plus grande</span>';
+      document.querySelectorAll('#tiles .tile').forEach(t=>t.classList.toggle('used',seq.includes(t.dataset.id)));};
+    document.querySelectorAll('#tiles .tile').forEach(t=>t.onclick=()=>{seq.push(t.dataset.id);draw();});
+    $('#clr').onclick=()=>{seq=[];draw();};
+  }
+  $('#frm').onsubmit=(e)=>{e.preventDefault();check(i,st,key);};
+}
+function norm(v){
+  let s=String(v).trim().replace(/\s/g,'').replace(',','.').replace(/[−–]/g,'-');
+  if(!/^-?\d+(\.\d+)?$/.test(s))return null;
+  return String(parseFloat(s));
+}
+function check(i,st,key){
+  let user=null;const fb=$('#fb');
+  if(st.type==='tf'){
+    const qs=st.tf();let n=0;for(let k=0;k<qs.length;k++)if(tf[k])n++;
+    if(n<qs.length){fb.className='fb bad';fb.textContent='Réponds à chaque affirmation avant de valider.';return;}
+    user=qs.map((q,k)=>tf[k]);
+  } else if(st.type==='order'){
+    if(seq.length<st.items().length){fb.className='fb bad';fb.textContent='Touche toutes les cartes pour former ton rangement.';return;}
+    user=seq.slice();
+  } else {
+    const ins=[...document.querySelectorAll('.fin')].sort((a,b)=>a.dataset.i-b.dataset.i);
+    user=ins.map(x=>norm(x.value));
+    if(user.some(x=>x===null)){fb.className='fb bad';fb.textContent='Complète chaque case avec un nombre.';return;}
+  }
+  if(enc(user)===ANS[LV[state.lv].id+'_'+st.key]){
+    state.prog[i]++;
+    if(state.prog[i]>=SCENES[i].steps.length){state.digits[i]=dec(DIGITS)[state.lv][i];updSlots();}
+    save();fb.className='fb good';fb.textContent='✔ ACCÈS AUTORISÉ';
+    setTimeout(()=>renderLock(i),700);
+  } else {
+    wrong++;fb.className='fb bad';
+    fb.textContent='✘ ACCÈS REFUSÉ. Relis les indices et vérifie tes calculs.'+(wrong>=3&&!state.hintShown[key]?' Le robot BIP-7 peut t’aider (−1 min).':'');
+    const f=$('#frm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
+  }
+}
+function renderReveal(i){
+  const r=SCENES[i];
+  setView('<div class="panel reveal"><h2>'+r.ic+' '+r.name+' : sécurisé</h2><p>Un cristal <b style="color:'+COL[i].c+'">'+COL[i].n+'</b> s’illumine et projette un chiffre…</p><div class="big" style="color:'+COL[i].c+';text-shadow:0 0 28px '+COL[i].c+'"><small>'+COL[i].s+'</small> '+state.digits[i]+'</div><p>Retiens bien la <b>couleur</b> et le <b>symbole</b> de ce cristal.</p><button class="btn" id="bk">Retour au plan</button></div>');
+  $('#bk').onclick=renderMap;
+}
+function renderFinal(){
+  const n=state.digits.filter(d=>d!==null).length;
+  let h='<div class="row" style="margin-top:0"><button class="btn sec small" id="back">← Retour à la salle</button></div><div class="panel" style="text-align:center"><h2>Pupitre du bouclier</h2>';
+  if(n<5){h+='<div class="hintbox">🔒 Il te manque encore <b>'+(5-n)+' chiffre'+(5-n>1?'s':'')+'</b>. Termine les autres secteurs !</div></div>';setView(h);$('#back').onclick=()=>renderScene(5);return;}
+  h+='<p>Entre les 5 chiffres du code d’activation. <b>Attention à l’ordre !</b></p><div class="kv">'+state.digits.map((d,i)=>'<div><b style="color:'+COL[i].c+'">'+COL[i].s+' '+d+'</b>secteur '+(i+1)+'</div>').join('')+'</div>'+(state.found[fk(5,'ord')]?carnet(5):'<p class="hintc">Un indice sur l’ordre se cache dans la salle de commandement…</p>');
+  h+='<form id="frm" autocomplete="off"><div class="coffre">';
+  for(let k=0;k<5;k++)h+='<label>'+(k+1)+'<input class="fin" data-i="'+k+'" maxlength="1" inputmode="numeric" aria-label="chiffre '+(k+1)+'"></label>';
+  h+='</div><button class="btn" type="submit">Activer le bouclier</button><div class="fb" id="fb" aria-live="polite"></div></form></div>';
+  setView(h);$('#back').onclick=()=>renderScene(5);
+  const ins=[...document.querySelectorAll('.coffre .fin')];
+  ins.forEach((x,k)=>x.addEventListener('input',()=>{if(x.value&&ins[k+1])ins[k+1].focus();}));
+  $('#frm').onsubmit=(e)=>{e.preventDefault();
+    const user=ins.map(x=>x.value.trim());
+    if(enc(user)===ANS[LV[state.lv].id+'_final'])renderEnd();
+    else{const fb=$('#fb');fb.className='fb bad';fb.textContent='✘ CODE INVALIDE. Les chiffres sont peut-être bons… mais l’ordre ? Observe la salle.';const f=$('#frm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}
+  };
+}
+function renderEnd(){
+  state.done=true;clearInterval(tick);wipe();
+  const min=state.elapsed/60,stars=min<=20?3:(min<=25?2:1),late=state.elapsed>LIMIT,nx=state.lv<2?LV[state.lv+1]:null;
+  setView('<div class="panel" style="text-align:center"><h1>Mission accomplie</h1><p>'+(late?'Le chrono était dépassé, mais le bouclier s’est levé juste à temps. Bravo pour votre persévérance, cadets !':'Le bouclier se déploie avant l’arrivée de l’Armada. L’Athénée d’Orion est sauvé. Bravo, Mathématiciens de la Galaxie !')+'</p><div class="stars">'+'★'.repeat(stars)+'<span style="opacity:.25">'+'★'.repeat(3-stars)+'</span></div><div class="kv"><div><b>'+LV[state.lv].name+'</b>grade</div><div><b>'+fmt(Math.min(state.elapsed,5999))+'</b>temps (aides comprises)</div><div><b>'+(state.hints+state.scans)+'</b>aide'+(state.hints+state.scans>1?'s':'')+' de BIP-7</div></div>'+(nx?'<p>Prêt pour une promotion ? Retente la mission au grade <b>'+nx.name+' '+nx.st+'</b> : les énigmes changent !</p>':'<p>Tu as réussi au grade le plus élevé. Respect, Commandant !</p>')+'<button class="btn sec" id="again">Rejouer</button></div>');
+  $('#again').onclick=restart;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mclose'))closeModal();});
+renderIntro();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{});}}catch(e){}
+})();
+
+</script>
+</body>
+</html>
